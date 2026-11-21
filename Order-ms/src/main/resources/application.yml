@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: orderms
+  cloud:
+    config:
+      enabled: true
+  config:
+    import:
+      optional:configserver:http://localhost:1111
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+
