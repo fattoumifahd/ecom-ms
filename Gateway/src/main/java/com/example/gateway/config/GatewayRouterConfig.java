@@ -11,7 +11,7 @@ public class GatewayRouterConfig {
                 .route("productms",r -> r
                         .path("/productms/**")
                         .filters(f -> f
-                                .rewritePath("/productms/(?<ramaining>.*)","${remainign}")
+                                .rewritePath("/productms/(?<remaining>.*)","${remaining}")
                                 .addRequestHeader("X-Request-Origin", "Gateway")
                                 .filter(new CustomGatewayFilter())
 
@@ -26,6 +26,16 @@ public class GatewayRouterConfig {
                                 .filter(new CustomGatewayFilter())
                         )
                         .uri("lb://identityms")
+                )
+
+                .route("orderms", r-> r
+                        .path("orderms/**")
+                        .filters(f -> f
+                                .rewritePath("/orderms/(?<remaining>.*","${remaining}")
+                                .addRequestHeader("X-Request-Origin", "Gateway")
+                                .filter( new CustomGatewayFilter())
+                        )
+                        .uri("lb://orderms")
                 )
                 .build();
 
