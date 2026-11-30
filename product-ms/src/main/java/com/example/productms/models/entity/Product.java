@@ -5,6 +5,7 @@ import com.example.productms.models.dtos.ProductImage.ProductImageDTO;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,18 +19,19 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String sku;
     @Column(nullable = false)
     private String name;
     @Column(nullable = true, length = 255)
     private String description;
     @Column(nullable = false)
-    private Double price;
+    private BigDecimal price;
     private String currency;
     @Enumerated(EnumType.STRING)
     private ProductStatus status;
-    private Long categoryId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Category category;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "product")
