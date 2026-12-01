@@ -2,9 +2,8 @@ package com.example.productms.controller;
 
 import com.example.productms.models.dtos.Product.CreateProductDTO;
 import com.example.productms.models.dtos.Product.UpdateProductDTO;
-import com.example.productms.models.dtos.ProductImage.ProductImageDTO;
 import com.example.productms.models.entity.Product;
-import com.example.productms.services.ProductServiceImpl;
+import com.example.productms.services.impl.ProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +20,7 @@ import java.util.List;
 @Slf4j
 public class ProductController {
     @Autowired
-    private ProductServiceImpl productService;
+    private ProductService productService;
     @Value("${test.refresh}")
     String test;
     @GetMapping("/{productId}")

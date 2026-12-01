@@ -1,15 +1,19 @@
-package com.example.productms.services;
+package com.example.productms.services.impl;
 
 import com.example.productms.exception.EntityNotFoundException;
 import com.example.productms.models.dtos.ProductImage.ProductImageDTO;
 import com.example.productms.models.entity.ProductImage;
 import com.example.productms.repo.ProductImageRepo;
+import com.example.productms.services.IProductImageService;
+import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class ProductImageServiceImpl implements IProductImageService{
+@AllArgsConstructor
+
+public class ProductImageService implements IProductImageService{
     @Autowired
     private ProductImageRepo productImageRepo;
     private final ModelMapper modelMapper = new ModelMapper();
