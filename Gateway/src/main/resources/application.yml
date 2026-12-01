@@ -4,7 +4,7 @@ spring:
   cloud:
     config:
       enabled: true
-  gateway:
+    gateway:
       server:
         webflux:
           discovery:
