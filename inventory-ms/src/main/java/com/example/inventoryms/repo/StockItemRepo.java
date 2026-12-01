@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface StockItemRepo extends JpaRepository<StockItem, Long> {
     Optional<StockItem> getStockItemByProductId(Long productId);
+    boolean existsBySku(String sku);
 }

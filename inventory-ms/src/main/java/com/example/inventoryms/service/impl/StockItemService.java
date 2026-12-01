@@ -1,13 +1,16 @@
 package com.example.inventoryms.service.impl;
 
 import com.example.inventoryms.exception.StockItemNotFound;
+import com.example.inventoryms.model.ProductCreatedEvent;
 import com.example.inventoryms.model.StockItem;
 import com.example.inventoryms.model.dtos.CreateStockItemDTO;
 import com.example.inventoryms.repo.StockItemRepo;
 import com.example.inventoryms.service.IStockItemService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.cfg.MapperBuilder;
 
@@ -59,5 +62,19 @@ public class StockItemService implements IStockItemService {
         item.setAvailableQty(stockItemDto.getAvailableQty());
         item.setSku(stockItemDto.getSku());
         return stockItemRepo.save(item);
+    }
+    @Transactional
+    @KafkaListener(groupId = "inventory-service" , topics = "product-created")
+    void onProductCreated(ProductCreatedEvent event) {
+        StockItem stockItem = StockItem.builder()
+                .productId(event.id())
+                .sku(event.sku())
+                .availableQty(Integer.toUnsignedLong(0))
+                .reservedQty(Integer.toUnsignedLong(0))
+                .build();
+        System.out.println(event.toString());
+        System.out.println(stockItem.toString());
+        if(stockItemRepo.existsBySku(event.sku())) throw new StockItemNotFound("Stock Item Not Found");
+        stockItemRepo.save(stockItem);
     }
 }

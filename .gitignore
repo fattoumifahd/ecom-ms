@@ -3,3 +3,6 @@ token.txt
 /*/mvnw.cmd
 /*/.mvn
 config_server_ecom_ms
+.idea
+/*/src/test
+docker-compose.yaml
