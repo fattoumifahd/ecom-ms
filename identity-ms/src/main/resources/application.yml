@@ -10,9 +10,14 @@ spring:
       enabled: true
   config:
     import: optional:configserver:http://localhost:1111
+  jpa:
+    show-sql: true
 eureka:
   client:
     register-with-eureka: true
 
+logging:
+  level:
+    root: "info"
 
 

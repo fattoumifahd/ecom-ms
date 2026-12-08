@@ -13,14 +13,11 @@ import java.util.List;
 @Builder
 @Data
 public class AuthenticationResponse {
-    private Long id;
-    private String email;
-    private List<String> roles;
 
     @JsonProperty("access_token")
     private String accessToken;
     @JsonProperty("refresh_token")
     private String refreshToken;
-    private String tokenType = "Bearer";
+    private static final String tokenType = "Bearer";
 
 }

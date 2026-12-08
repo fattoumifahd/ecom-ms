@@ -1,5 +1,6 @@
 package com.example.identityms.config;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -15,9 +16,13 @@ public class securityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http.csrf( csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(req ->
-                        req.requestMatchers("/api/user/register").permitAll()
-                                .anyRequest().authenticated()
+                .authorizeHttpRequests(req -> req
+
+                    .requestMatchers("/api/auth/register/staff").permitAll()
+                    .requestMatchers("/api/auth").permitAll()
+                    .requestMatchers("/api/auth/register").permitAll()
+
+                    .anyRequest().authenticated()
                 )
                 .httpBasic(Customizer.withDefaults())
                 .build();
@@ -29,4 +34,8 @@ public class securityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    @Bean
+    public ModelMapper modelMapper() {
+        return new ModelMapper();
+    }
 }
