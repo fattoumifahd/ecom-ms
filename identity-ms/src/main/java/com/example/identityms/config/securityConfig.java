@@ -18,8 +18,8 @@ public class securityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(req -> req
 
-                    .requestMatchers("/api/auth/register/staff").permitAll()
-                    .requestMatchers("/api/auth").permitAll()
+                    .requestMatchers("/api/auth/register/staff").hasRole("ADMIN")
+                    .requestMatchers("/api/auth/login", "/.well-known/jwks.json").permitAll()
                     .requestMatchers("/api/auth/register").permitAll()
 
                     .anyRequest().authenticated()

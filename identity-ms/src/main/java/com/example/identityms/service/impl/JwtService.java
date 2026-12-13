@@ -1,43 +1,47 @@
 package com.example.identityms.service.impl;
 
 import com.example.identityms.service.IJwtService;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.jwk.RSAKey;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import io.jsonwebtoken.io.Decoders;
 
 import javax.crypto.SecretKey;
+import java.math.BigInteger;
 import java.security.Key;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.interfaces.RSAPublicKey;
+import java.util.*;
 import java.util.function.Function;
 
 @Service
-@AllArgsConstructor
-@NoArgsConstructor
-
+@RequiredArgsConstructor
 public class JwtService implements IJwtService {
-    @Value("${spring.jwt.key}")
-    private String secretKey;
     @Value("${spring.jwt.access-expiration}")
     private long jwtExpiration;
+    private final RSAKey rsaKey;
+    private PrivateKey privateKey;
+    private PublicKey publicKey;
 
-
-
-
-    private Key getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
-        return Keys.hmacShaKeyFor(keyBytes);
+    @PostConstruct
+    public void init() throws JOSEException {
+        this.privateKey = rsaKey.toRSAPrivateKey();
+        this.publicKey = rsaKey.toRSAPublicKey();
     }
+
+
 
     @Override
     public String extractUserName(String token) {
@@ -46,7 +50,13 @@ public class JwtService implements IJwtService {
 
     @Override
     public String generateToken(UserDetails userDetails) {
-        return generateToken(new HashMap<>(),  userDetails);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .map(a ->a.replace("ROLE_", ""))
+                .toList()
+        );
+        return generateToken(claims,  userDetails);
     }
 
     public String generateToken(Map<String, Object> claims, UserDetails userDetails) {
@@ -80,8 +90,9 @@ public class JwtService implements IJwtService {
     public String buildToken(Map<String, Object> claims, UserDetails userDetails, long expiration) {
         return
                 Jwts.builder()
+                        .header().keyId("key-1").and()
                         .claims(claims)
-                        .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                        .signWith(privateKey, Jwts.SIG.RS256)
                         .subject(userDetails.getUsername())
                         .issuedAt(new Date(System.currentTimeMillis()))
                         .expiration(new Date(System.currentTimeMillis() + expiration))
@@ -91,7 +102,7 @@ public class JwtService implements IJwtService {
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith((SecretKey) getSigningKey())
+                .verifyWith(publicKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
@@ -112,5 +123,19 @@ public class JwtService implements IJwtService {
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    public Map<String, Object> jwks() {
+        RSAPublicKey pub = (RSAPublicKey) publicKey;
+        Base64.Encoder enc = Base64.getUrlEncoder().withoutPadding();
+        return Map.of("keys", List.of(Map.of(
+                "kty", "RSA", "alg", "RS256", "use", "sig", "kid", "key-1",
+                "n", enc.encodeToString(unsigned(pub.getModulus())),
+                "e", enc.encodeToString(unsigned(pub.getPublicExponent())))));
+    }
+
+    private static byte[] unsigned(BigInteger v) {
+        byte[] b = v.toByteArray();
+        return (b[0] == 0) ? Arrays.copyOfRange(b, 1, b.length) : b;   // drop the sign byte
     }
 }

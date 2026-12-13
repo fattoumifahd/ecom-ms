@@ -51,11 +51,10 @@ public class AuthService implements IAuthService {
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         User user = userRepo.findByEmail(request.getEmail()).orElseThrow(AuthenticationException::new);
         if (!encoder.matches(request.getPassword(), user.getPassword())) throw new AuthenticationException();
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("role", user.getRole().getName());
+
 
         return AuthenticationResponse.builder()
-                .accessToken(jwtService.generateToken(claims, user))
+                .accessToken(jwtService.generateToken(user))
                 .refreshToken(refreshTokenService.generateRefreshToken(user.getId()).getToken())
                 .build();
 

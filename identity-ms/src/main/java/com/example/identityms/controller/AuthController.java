@@ -29,7 +29,7 @@ public class AuthController {
 
     }
 
-    @PostMapping()
+    @PostMapping("/login")
     public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest authenticationRequest) {
         System.out.println("We are inside authenticate");
         return new ResponseEntity<>(authService.authenticate(authenticationRequest), HttpStatus.ACCEPTED);

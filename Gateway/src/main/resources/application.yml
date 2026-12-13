@@ -4,12 +4,40 @@ spring:
   cloud:
     config:
       enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8081/.well-known/jwks.json
   gateway:
       server:
         webflux:
           discovery:
             locator:
-              enabled: true
+              enabled: false
+          default-filters:
+            - AddRequestHeader=X-Request-Origin, Gateway
+          routes:
+            - id : identityms
+              uri: lb://identityms
+              predicates: [Path=/api/auth/**]
+              filters :
+#                - StipPrefix=1
+            - id: productms
+              uri: lb://productms
+              predicates: [Path=/api/product/**]
+              filters:
+#                - StripPrefix=1
+            - id: orderms
+              uri: lb://ordersms
+              predicates: [Path=/api/order/**]
+              filters:
+#                - StripPrefix=1
+            - id: inventoryms
+              uri: lb://inventoryms
+              predicates: [Path=/api/inventory/**]
+              filters:
+#                - StripPrefix=1
 
   config:
     import: optional:configserver:http://localhost:1111
@@ -20,6 +48,9 @@ management:
    endpoints:
      web:
        exposure:
-         include: *
+         include: '*'
      enabled-by-default: true
-
+logging:
+  level:
+    org.springframework.boot.security.oauth2.server: "DEBUG"
+    org.springframework.web: "DEBUG"
